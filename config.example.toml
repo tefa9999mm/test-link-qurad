@@ -1,0 +1,28 @@
+# ==============================================================================
+# DISCORD VANITY PROTECTOR (DVP) - EXAMPLE CONFIGURATION
+# Copy this to config.toml and fill in your own values. config.toml is
+# gitignored so your real tokens never land in the repo.
+# ==============================================================================
+
+[selfbot]
+token = "YOUR_SELFBOT_USER_TOKEN"
+server_id = "YOUR_SERVER_ID"
+
+[vanity]
+code = "your-vanity"
+mode = "audit"              # audit | normal | fast
+password = "YOUR_DISCORD_PASSWORD"
+two_fa_secret = "YOUR_TOTP_BASE32_SECRET"
+
+[security]
+managers = ["USER_ID_1"]
+whitelisted = ["USER_ID_1"]
+punishment = "ban"          # ban | kick | none
+
+[logging]
+level = "info"
+webhook_url = ""
+
+[token_validator]
+enabled = true
+interval_hours = 2.0

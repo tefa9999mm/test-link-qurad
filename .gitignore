@@ -1,0 +1,19 @@
+/target
+**/*.rs.bk
+*.orig
+.env
+.DS_Store
+*.lock
+!Cargo.lock
+package-lock.json
+node_modules/
+my-docs/
+
+# Secrets — never commit real tokens, passwords, TOTP secrets, webhooks
+config.toml
+
+# Pre-built binaries (GitHub Actions rebuilds these)
+*.so
+*.dll
+*.dylib
+v0.1.0-libdvp.so

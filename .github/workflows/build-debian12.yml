@@ -1,0 +1,78 @@
+name: Build libdvp.so (Debian 12 compatible)
+
+# Builds libdvp.so against glibc 2.35 (ubuntu-22.04) so it runs on any Linux
+# with glibc >= 2.35 — including Debian 12 (glibc 2.36) used by Pterodactyl
+# containers. Trigger it manually from the Actions tab; the .so is uploaded
+# as a workflow artifact you can download in one click.
+
+on:
+  workflow_dispatch:
+  push:
+    branches: [ main, master ]
+    paths:
+      - 'src/**'
+      - 'Cargo.toml'
+      - 'Cargo.lock'
+      - '.github/workflows/build-debian12.yml'
+
+permissions:
+  contents: write
+
+jobs:
+  build-linux-x86_64:
+    name: Build libdvp.so (x86_64, glibc 2.35)
+    runs-on: ubuntu-22.04
+
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Install build deps
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y build-essential pkg-config libssl-dev cmake clang
+
+      - name: Install Rust
+        uses: dtolnay/rust-toolchain@stable
+        with:
+          targets: x86_64-unknown-linux-gnu
+
+      - name: Rust cache
+        uses: Swatinem/rust-cache@v2
+
+      - name: Build release
+        run: cargo build --release --target x86_64-unknown-linux-gnu
+
+      - name: Verify glibc requirement
+        run: |
+          echo "=== libdvp.so info ==="
+          file target/x86_64-unknown-linux-gnu/release/libdvp.so
+          echo ""
+          echo "=== glibc versions required ==="
+          objdump -T target/x86_64-unknown-linux-gnu/release/libdvp.so \
+            | grep -oE 'GLIBC_[0-9.]+' | sort -V | uniq | tail -20 || true
+          echo ""
+          echo "=== Max glibc required ==="
+          objdump -T target/x86_64-unknown-linux-gnu/release/libdvp.so \
+            | grep -oE 'GLIBC_[0-9.]+' | sort -V | tail -1 || true
+
+      - name: Stage artifact
+        run: |
+          mkdir -p dist
+          cp target/x86_64-unknown-linux-gnu/release/libdvp.so dist/libdvp.so
+          cp target/x86_64-unknown-linux-gnu/release/dvp dist/dvp || true
+          ls -la dist/
+
+      - name: Upload libdvp.so artifact
+        uses: actions/upload-artifact@v4
+        with:
+          name: libdvp-linux-x86_64-glibc2.35
+          path: dist/libdvp.so
+          if-no-files-found: error
+
+      - name: Upload standalone binary artifact
+        uses: actions/upload-artifact@v4
+        with:
+          name: dvp-linux-x86_64-glibc2.35
+          path: dist/dvp
+          if-no-files-found: warn
